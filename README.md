@@ -1,8 +1,17 @@
 # OfficinaMentis App
 
-Plataforma clínica multiusuário para gestão de pacientes, agenda, prontuário eletrônico, contratos em PDF e controle financeiro, integrada ao Firebase Auth e Cloud Firestore (`officinamentisapp`).
+Plataforma clínica multiusuário integrada ao Firebase Auth e Cloud Firestore (`officinamentisapp`), com link direto de confirmação de presença 24h via WhatsApp.
 
-## Publicação no GitHub Pages
-1. Envie o arquivo `index.html` para a raiz da branch `main`.
-2. Acesse **Settings → Pages** e selecione **Deploy from a branch** → `main` / `/ (root)`.
-3. Adicione o domínio `*.github.io` em **Firebase Console → Authentication → Settings → Authorized domains**.
+## 1. Atualização no GitHub Pages
+Substitua o arquivo `index.html` na raiz da branch `main` (Add file → Upload files → Commit changes).
+
+## 2. Regra do Firestore para o Link de Confirmação Online
+No **Firebase Console → Firestore Database → Rules**, adicione o bloco `public_confirmations` (também disponível no botão **Firebase Cloud** dentro do app):
+
+```
+match /public_confirmations/{confirmId} {
+  allow create, update: if request.resource.data.keys().hasOnly(['uid', 'appId', 'status', 'reason', 'respondedAt'])
+    && request.resource.data.status in ['Confirmado', 'Ausência Justificada'];
+  allow read, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+}
+```
